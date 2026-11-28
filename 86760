@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>حولها - حول أي ملف لـ PDF مجاناً</title>
+<meta name="description" content="موقع مصري مجاني لتحويل الصور و Word و Excel لـ PDF، ودمج وضغط ملفات PDF من الموبايل بدون برامج.">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+*{box-sizing:border-box;font-family:'Segoe UI',Tahoma,sans-serif}
+body{background:#f0f2f5;margin:0;padding:12px;padding-bottom:60px}
+.header{background:linear-gradient(135deg,#e11d48,#be123c);color:#fff;padding:22px 15px;border-radius:18px;text-align:center}
+.header h1{margin:0;font-size:26px}.header p{margin:8px 0 0;font-size:14px;opacity:.95}
+.nav{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:12px 0}
+.nav button{width:auto;padding:9px 13px;border-radius:20px;background:#fff;color:#111827;font-size:13px;font-weight:bold;box-shadow:0 2px 5px rgba(0,0,0,.08);border:1px solid #eee;cursor:pointer}
+.nav button.active{background:#111827;color:#fff}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:600px){.grid{grid-template-columns:1fr}}
+.card{background:#fff;padding:18px;border-radius:16px;box-shadow:0 2px 10px rgba(0,0,0,.08)}
+.card h2{margin:0 0 6px;font-size:17px}.card p{color:#666;font-size:12.5px;margin:0 0 12px;line-height:1.6}
+input[type=file]{width:100%;padding:9px;border:2px dashed #e5e7eb;border-radius:10px;background:#fafafa;margin-bottom:10px;font-size:13px}
+button{width:100%;padding:12px;border:0;border-radius:10px;color:#fff;font-size:15px;font-weight:bold;cursor:pointer}
+.red{background:#e11d48}.blue{background:#2563eb}.green{background:#16a34a}.purple{background:#7c3aed}.orange{background:#ea580c}.teal{background:#0d9488}.dark{background:#111827}
+.page{background:#fff;padding:22px;border-radius:16px;line-height:2;display:none}
+.page h2{margin-top:0;font-size:22px}.page h3{color:#e11d48}.page p{color:#333;font-size:15px}
+.article{border-bottom:1px solid #eee;padding:15px 0;cursor:pointer}
+.article:last-child{border:0}.article h3{margin:0;color:#e11d48;font-size:17px}.article p{margin:5px 0 0;color:#666;font-size:13px}
+#status{position:fixed;bottom:12px;left:12px;right:12px;background:#111827;color:#fff;text-align:center;padding:12px;border-radius:12px;font-weight:bold;display:none;z-index:99}
+.preview{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}.preview img{width:55px;height:55px;object-fit:cover;border-radius:8px}
+.footer{text-align:center;color:#999;font-size:12px;margin-top:18px;line-height:1.8}
+.footer a{color:#666;text-decoration:none}
+</style>
+</head>
+<body>
+
+<div class="header"><h1>📄 حولها - PDF مصر</h1><p>حول أي حاجة لـ PDF مجاناً - من غير تسجيل - ملفاتك مش بتتخزن عندنا</p></div>
+
+<div class="nav">
+<button onclick="showPage('home',this)" class="active">🏠 الرئيسية</button>
+<button onclick="showPage('blog',this)">📝 المقالات</button>
+<button onclick="showPage('about',this)">من نحن</button>
+<button onclick="showPage('privacy',this)">الخصوصية</button>
+<button onclick="showPage('contact',this)">اتصل بنا</button>
+<button onclick="showPage('terms',this)">الشروط</button>
+</div>
+
+<!-- الرئيسية -->
+<div id="home">
+<div class="grid">
+<div class="card"><h2>🖼️ صور لـ PDF</h2><p>صور البطاقة أو أي ورق، وهيتجمعوا في ملف PDF واحد</p><input type="file" id="imgs" accept="image/*" multiple><div class="preview" id="preview1"></div><button class="red" onclick="imagesToPdf()">تحويل لـ PDF</button></div>
+<div class="card"><h2>📄 PDF لـ صور</h2><p>فك أي ملف PDF وحوله لصور JPG</p><input type="file" id="pdfToImg" accept="application/pdf"><button class="blue" onclick="pdfToImages()">تحويل لـ صور</button></div>
+<div class="card"><h2>🔗 دمج PDF</h2><p>اجمع ملفين أو أكتر في ملف واحد</p><input type="file" id="mergePdfs" accept="application/pdf" multiple><button class="green" onclick="mergePdfFiles()">دمج وتحميل</button></div>
+<div class="card"><h2>🗜️ ضغط PDF</h2><p>صغر حجم الملف عشان يتبعت واتساب</p><input type="file" id="compressPdf" accept="application/pdf"><button class="teal" onclick="compressPdfFile()">ضغط وتحميل</button></div>
+<div class="card"><h2>📝 Word لـ PDF</h2><p>حول ملف وورد .docx لـ PDF</p><input type="file" id="wordFile" accept=".docx,.doc"><button class="purple" onclick="wordToPdf()">تحويل Word لـ PDF</button></div>
+<div class="card"><h2>📊 Excel لـ PDF</h2><p>حول شيت الإكسيل لجدول PDF</p><input type="file" id="excelFile" accept=".xlsx,.xls,.csv"><button class="orange" onclick="excelToPdf()">تحويل Excel لـ PDF</button></div>
+</div>
+<div style="background:#fff;padding:18px;border-radius:16px;margin-top:12px;line-height:1.9">
+<h3 style="margin:0">ليه تستخدم موقع حولها؟</h3>
+<p style="color:#555;font-size:14px">لأن كل التحويل بيحصل على موبايلك، مش بنرفع ملفاتك على أي سيرفر. سريع، مجاني، وبدون تسجيل. مناسب للطلبة والموظفين وأي حد بيخلص ورق في مصر.</p>
+</div>
+</div>
+
+<!-- قائمة المقالات -->
+<div id="blog" class="page">
+<h2>📝 المقالات</h2>
+<div class="article" onclick="showPage('art1',this)"><h3>1. ازاي تحول صور البطاقة لـ PDF من الموبايل؟</h3><p>في دقيقة واحدة ومن غير برامج... اضغط عشان تقرا المقال</p></div>
+<div class="article" onclick="showPage('art2',this)"><h3>2. ازاي تضغط ملف PDF عشان يتبعت واتساب؟</h3><p>الملف كبير ومش بيتبعت؟ الحل في 3 خطوات...</p></div>
+<div class="article" onclick="showPage('art3',this)"><h3>3. ازاي تدمج ملفات PDF في ملف واحد؟</h3><p>لو عندك شهادات كتير وعايز تجمعها في ملف واحد للتقديم...</p></div>
+<div class="article" onclick="showPage('art4',this)"><h3>4. ازاي تحول ملف Word لـ PDF من الموبايل؟</h3><p>من غير ما تنزل برامج ولا كمبيوتر...</p></div>
+<div class="article" onclick="showPage('art5',this)"><h3>5. ازاي تحول شيت Excel لـ PDF جاهز للطباعة؟</h3><p>الجدول بيبوظ لما تبعته؟ دي الطريقة الصح...</p></div>
+</div>
+
+<!-- مقال 1 -->
+<div id="art1" class="page"><button class="dark" onclick="showPage('blog',this)">⬅ رجوع للمقالات</button><h2>ازاي تحول صور البطاقة لـ PDF من الموبايل؟</h2><p>كتير مننا بيحتاج يحول صورة البطاقة أو شهادة الميلاد لـ PDF عشان يقدم على شغل أو جامعة أو سفر. زمان كنا بننزل برامج تقيلة، دلوقتي الموضوع بقى أسهل.</p><p><b>الخطوات:</b><br>1. صور البطاقة وش وضهر بكاميرا واضحة<br>2. ادخل على موقع حولها واختار "صور لـ PDF"<br>3. اختار الصورتين ودوس تحويل<br>4. هينزل عندك ملف PDF جاهز تبعته واتساب أو ايميل</p><p>الميزة في موقعنا ان ملفاتك مش بتتخزن عندنا، كل التحويل بيحصل على موبايلك، وده أمان أكتر ليك.</p><button class="red" onclick="showPage('home',this)">جرب الأداة دلوقتي</button></div>
+
+<!-- مقال 2 -->
+<div id="art2" class="page"><button class="dark" onclick="showPage('blog',this)">⬅ رجوع للمقالات</button><h2>ازاي تضغط ملف PDF عشان يتبعت واتساب؟</h2><p>مشكلة كل المصريين: الملف بيكون 20 ميجا والواتساب مش بيقبله. الحل انك تضغطه.</p><p><b>الخطوات:</b><br>1. ادخل على أداة "ضغط PDF"<br>2. اختار الملف الكبير<br>3. دوس ضغط، وهيصغر حجمه من غير ما الجودة تبوظ<br>4. ابعته واتساب علطول</p><p>جربها دلوقتي وهتلاقي الملف بقى نص حجمه.</p><button class="teal" onclick="showPage('home',this)">جرب أداة الضغط</button></div>
+
+<!-- مقال 3 -->
+<div id="art3" class="page"><button class="dark" onclick="showPage('blog',this)">⬅ رجوع للمقالات</button><h2>ازاي تدمج ملفات PDF في ملف واحد؟</h2><p>لو بتقدم على وظيفة وطالبين منك البطاقة وشهادة التخرج والـ CV في ملف واحد، متبعتش 3 ملفات.</p><p><b>الخطوات:</b><br>1. اختار أداة "دمج PDF"<br>2. اختار كل الملفات بالترتيب اللي انت عايزه<br>3. دوس دمج، هينزل ملف واحد فيه كل حاجة</p><p>دي أكتر أداة بيستخدمها الطلبة والموظفين عندنا.</p><button class="green" onclick="showPage('home',this)">جرب أداة الدمج</button></div>
+
+<!-- مقال 4 -->
+<div id="art4" class="page"><button class="dark" onclick="showPage('blog',this)">⬅ رجوع للمقالات</button><h2>ازاي تحول ملف Word لـ PDF من الموبايل؟</h2><p>عندك بحث أو CV معمول Word وعايز تبعته PDF عشان شكله ميتغيرش؟</p><p><b>الخطوات:</b><br>1. افتح موقع حولها واختار Word لـ PDF<br>2. اختار ملف الـ Word من موبايلك<br>3. دوس تحويل، هيفتحلك صفحة الطباعة<br>4. اختار Save as PDF ودوس Save</p><p>كده الملف بقى PDF جاهز للارسال لأي حد.</p><button class="purple" onclick="showPage('home',this)">جرب أداة Word</button></div>
+
+<!-- مقال 5 -->
+<div id="art5" class="page"><button class="dark" onclick="showPage('blog',this)">⬅ رجوع للمقالات</button><h2>ازاي تحول شيت Excel لـ PDF جاهز للطباعة؟</h2><p>لو بتبعت شيت اكسيل لمديرك والتنسيق بيبوظ عنده، الحل انك تحوله PDF.</p><p><b>الخطوات:</b><br>1. اختار أداة Excel لـ PDF<br>2. اختار ملف الاكسيل<br>3. دوس تحويل، هينزل ملف PDF فيه الجدول متنسق وجاهز للطباعة</p><p>دي أنضف طريقة تبعت بيها أي جدول شغل.</p><button class="orange" onclick="showPage('home',this)">جرب أداة Excel</button></div>
+
+<!-- من نحن -->
+<div id="about" class="page"><h2>من نحن</h2><p>موقع "حولها" هو موقع مصري، اتعمل عشان يساعد أي حد في مصر يحول ملفاته لـ PDF من الموبايل من غير برامج ومن غير تسجيل ومن غير فلوس.</p><p>هدفنا ان أي طالب أو موظف أو صاحب شغل يقدر يخلص ورقه في دقيقة واحدة.</p><p>الموقع شغال من سنة 2026 وبيخدم آلاف المستخدمين كل يوم.</p><p><b>ليه احنا مختلفين؟</b><br>لأن كل التحويل بيحصل على جهازك، مش على سيرفراتنا. يعني ملفاتك أمان 100%.</p></div>
+
+<!-- الخصوصية -->
+<div id="privacy" class="page"><h2>سياسة الخصوصية</h2><p>خصوصيتك أهم حاجة عندنا.</p><p><b>1. ملفاتك:</b> ملفاتك لا يتم رفعها على أي سيرفر. كل عمليات التحويل تتم داخل متصفحك وعلى جهازك فقط. نحن لا نخزن ولا نشارك أي ملف.</p><p><b>2. البيانات:</b> نحن لا نجمع أي بيانات شخصية مثل الاسم أو رقم الموبايل.</p><p><b>3. ملفات تعريف الارتباط:</b> نستخدم ملفات تعريف الارتباط (Cookies) لتحسين تجربة الاستخدام ولعرض إعلانات Google AdSense.</p><p><b>4. الإعلانات:</b> قد تستخدم Google ملفات تعريف الارتباط لعرض إعلانات مناسبة لك بناءً على زياراتك السابقة.</p><p>لو عندك أي سؤال عن خصوصيتك، راسلنا من صفحة اتصل بنا.</p></div>
+
+<!-- اتصل بنا -->
+<div id="contact" class="page"><h2>اتصل بنا</h2><p>لو عندك مشكلة في التحويل أو اقتراح لأداة جديدة، كلمنا:</p><p><b>البريد الإلكتروني:</b>mz.berens@gmail.com</p><p>هنرد عليك خلال 24 ساعة.</p></div>
+
+<!-- الشروط -->
+<div id="terms" class="page"><h2>الشروط والأحكام</h2><p>باستخدامك لموقع حولها، أنت توافق على الشروط التالية:</p><p>1. الموقع مجاني للاستخدام الشخصي فقط.</p><p>2. أنت المسؤول عن الملفات التي تقوم بتحويلها.</p><p>3. يمنع استخدام الموقع في أي أعمال مخالفة للقانون.</p><p>4. نحتفظ بحق تعديل هذه الشروط في أي وقت.</p><p>5. الموقع يقدم الأدوات "كما هي" بدون أي ضمان.</p></div>
+
+<div class="footer">حولها © 2026 - معمول في مصر 🇪🇬<br><a href="#" onclick="showPage('about',this);return false">من نحن</a> | <a href="#" onclick="showPage('privacy',this);return false">الخصوصية</a> | <a href="#" onclick="showPage('contact',this);return false">اتصل بنا</a> | <a href="#" onclick="showPage('terms',this);return false">الشروط</a><br>ملفاتك مش بتتخزن عندنا</div>
+<div id="status"></div>
+
+<script>
+function showPage(id,btn){
+  document.querySelectorAll('.page').forEach(p=>p.style.display='none');
+  document.getElementById('home').style.display='none';
+  if(id==='home'){document.getElementById('home').style.display='block'}
+  else{document.getElementById(id).style.display='block'}
+  document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  window.scrollTo(0,0);
+}
+function show(t){let s=document.getElementById('status');s.style.display='block';s.innerText=t;setTimeout(()=>s.style.display='none',4000)}
+document.getElementById('imgs').addEventListener('change', e=>{
+  let box=document.getElementById('preview1'); box.innerHTML='';
+  [...e.target.files].forEach(f=>{let r=new FileReader(); r.onload=ev=>{let im=document.createElement('img');im.src=ev.target.result;box.appendChild(im)}; r.readAsDataURL(f);});
+});
+async function imagesToPdf(){
+  let files=document.getElementById('imgs').files;
+  if(!files.length) return alert('اختار صور الأول');
+  show('جاري التحويل... ⏳');
+  const { jsPDF } = window.jspdf; const doc=new jsPDF();
+  for(let i=0;i<files.length;i++){
+    let data=await new Promise(res=>{let r=new FileReader();r.onload=e=>res(e.target.result);r.readAsDataURL(files[i])});
+    let img=new Image(); img.src=data; await new Promise(r=>img.onload=r);
+    let w=doc.internal.pageSize.getWidth(); let h=(img.height*w)/img.width;
+    if(i>0) doc.addPage(); doc.addImage(data,'JPEG',0,0,w,Math.min(h,280));
+  }
+  doc.save('صور-محولة.pdf'); show('تم ✅ اتحمل الملف');
+}
+async function pdfToImages(){
+  let file=document.getElementById('pdfToImg').files[0];
+  if(!file) return alert('اختار ملف PDF الأول');
+  show('جاري فك الملف... ⏳');
+  let buf=await file.arrayBuffer();
+  pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  let pdf=await pdfjsLib.getDocument({data:buf}).promise;
+  for(let i=1;i<=pdf.numPages;i++){
+    let page=await pdf.getPage(i); let vp=page.getViewport({scale:2});
+    let canvas=document.createElement('canvas'); canvas.width=vp.width; canvas.height=vp.height;
+    await page.render({canvasContext:canvas.getContext('2d'),viewport:vp}).promise;
+    let a=document.createElement('a'); a.download=`صفحة-${i}.jpg`; a.href=canvas.toDataURL('image/jpeg',0.85); a.click();
+  }
+  show('تم ✅ اتحملت الصور');
+}
+async function mergePdfFiles(){
+  let files=document.getElementById('mergePdfs').files;
+  if(files.length<2) return alert('اختار ملفين على الأقل');
+  show('جاري الدمج... ⏳');
+  const merged=await PDFLib.PDFDocument.create();
+  for(let f of files){
+    let buf=await f.arrayBuffer(); let pdf=await PDFLib.PDFDocument.load(buf);
+    let pages=await merged.copyPages(pdf,pdf.getPageIndices()); pages.forEach(p=>merged.addPage(p));
+  }
+  let bytes=await merged.save(); let blob=new Blob([bytes],{type:'application/pdf'});
+  let a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='ملف-مدمج.pdf'; a.click();
+  show('تم ✅ اتحمل الملف المدمج');
+}
+async function compressPdfFile(){
+  let file=document.getElementById('compressPdf').files[0];
+  if(!file) return alert('اختار ملف PDF الأول');
+  show('جاري الضغط... ⏳');
+  let buf=await file.arrayBuffer(); let pdf=await PDFLib.PDFDocument.load(buf);
+  let bytes=await pdf.save({useObjectStreams:true});
+  let blob=new Blob([bytes],{type:'application/pdf'});
+  let a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='ملف-مضغوط.pdf'; a.click();
+  show(`تم ✅ كان ${(file.size/1024).toFixed(0)} KB بقى ${(blob.size/1024).toFixed(0)} KB`);
+}
+async function wordToPdf(){
+  let file=document.getElementById('wordFile').files[0];
+  if(!file) return alert('اختار ملف Word الأول');
+  show('جاري تحويل الوورد... ⏳');
+  let buf=await file.arrayBuffer(); let result=await mammoth.convertToHtml({arrayBuffer:buf});
+  let win=window.open('','_blank');
+  win.document.write(`<html dir="rtl"><head><meta charset="utf-8"><style>body{font-family:Arial;padding:30px;line-height:1.8} img{max-width:100%}</style></head><body>${result.value}<br><script>window.onload=()=>window.print()<\/script></body></html>`);
+  win.document.close(); show('تم ✅ اختار Save as PDF من الطباعة');
+}
+async function excelToPdf(){
+  let file=document.getElementById('excelFile').files[0];
+  if(!file) return alert('اختار ملف Excel الأول');
+  show('جاري تحويل الإكسيل... ⏳');
+  let buf=await file.arrayBuffer(); let wb=XLSX.read(buf,{type:'array'});
+  let ws=wb.Sheets[wb.SheetNames[0]]; let data=XLSX.utils.sheet_to_json(ws,{header:1});
+  const { jsPDF }=window.jspdf; const doc=new jsPDF({orientation:'landscape'});
+  doc.setFontSize(14); doc.text('Excel to PDF - Hawelha',14,12);
+  doc.autoTable({head:[data[0]], body:data.slice(1), startY:18, styles:{fontSize:9, halign:'center'}, headStyles:{fillColor:[225,29,72]}});
+  doc.save('اكسيل-محول.pdf'); show('تم ✅ اتحمل الملف');
+}
+</script>
+</body>
+</html>
